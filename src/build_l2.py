@@ -76,7 +76,8 @@ COPY (
         ROUND((l.prev_asp - l.prev2_asp) / NULLIF(l.prev2_asp, 0) * 100, 2) AS lag1_asp_wow_pct,
         ROUND((l.active_buyers - l.prev_buyers) / NULLIF(l.prev_buyers, 0) * 100, 2) AS buyers_wow_pct,
         ROUND((l.online_share - l.prev_online_share) * 100, 2) AS online_share_pts,
-        h.hero_sku_vol_wow_pct
+        h.hero_sku_vol_wow_pct,
+        ROUND(h.hero_sku_vol_wow_pct - ((l.units - l.prev_units) / NULLIF(l.prev_units, 0) * 100), 2) AS hero_sku_excess_drop_pts
     FROM with_lags l
     LEFT JOIN hero_sku_delta h
       ON l.product_group_name = h.product_group_name

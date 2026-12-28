@@ -57,7 +57,7 @@ edges:
     cause: "Hero SKU Exhaustion (Top-10 SKUs)"
     effect: "Active Buyer Drop-off"
     lag_weeks: 1
-    metric: "hero_sku_vol_wow_pct"
+    metric: "hero_sku_excess_drop_pts"
     op: "<"
-    threshold: -30.0
-    rationale: "Top 10 SKUs from Week T-1 lost >30% volume in Week T (stockout proxy)"
+    threshold: -15.0
+    rationale: "Top 10 SKUs from Week T-1 dropped >15 pts harder than category baseline (stockout proxy)"
