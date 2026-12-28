@@ -35,9 +35,26 @@ COPY (
             week_start,
             article_id,
             COUNT(*) AS sku_units,
+            AVG(price) AS sku_asp,
             ROW_NUMBER() OVER (PARTITION BY product_group_name, week_start ORDER BY COUNT(*) DESC) AS rk
         FROM base
         GROUP BY 1, 2, 3
+    ),
+    price_index_weekly AS (
+        SELECT
+            curr.product_group_name,
+            curr.week_start,
+            ROUND(
+                (SUM(curr.sku_asp * prev.sku_units) - SUM(prev.sku_asp * prev.sku_units))
+                / NULLIF(SUM(prev.sku_asp * prev.sku_units), 0) * 100,
+                2
+            ) AS price_index_wow_pct
+        FROM sku_weekly curr
+        JOIN sku_weekly prev
+          ON curr.product_group_name = prev.product_group_name
+         AND curr.article_id = prev.article_id
+         AND curr.week_start = prev.week_start + INTERVAL 7 DAY
+        GROUP BY 1, 2
     ),
     hero_sku_delta AS (
         SELECT
@@ -57,13 +74,19 @@ COPY (
     with_lags AS (
         SELECT
             w.*,
-            LAG(revenue, 1) OVER (PARTITION BY product_group_name ORDER BY week_start) AS prev_rev,
-            LAG(units, 1) OVER (PARTITION BY product_group_name ORDER BY week_start) AS prev_units,
-            LAG(asp, 1) OVER (PARTITION BY product_group_name ORDER BY week_start) AS prev_asp,
-            LAG(asp, 2) OVER (PARTITION BY product_group_name ORDER BY week_start) AS prev2_asp,
-            LAG(active_buyers, 1) OVER (PARTITION BY product_group_name ORDER BY week_start) AS prev_buyers,
-            LAG(online_share, 1) OVER (PARTITION BY product_group_name ORDER BY week_start) AS prev_online_share
+            p.price_index_wow_pct,
+            LAG(p.price_index_wow_pct, 1) OVER (PARTITION BY w.product_group_name ORDER BY w.week_start) AS lag1_price_index_wow_pct,
+            LAG(w.revenue, 1) OVER (PARTITION BY w.product_group_name ORDER BY w.week_start) AS prev_rev,
+            LAG(w.units, 1) OVER (PARTITION BY w.product_group_name ORDER BY w.week_start) AS prev_units,
+            LAG(w.units, 2) OVER (PARTITION BY w.product_group_name ORDER BY w.week_start) AS prev2_units,
+            LAG(w.asp, 1) OVER (PARTITION BY w.product_group_name ORDER BY w.week_start) AS prev_asp,
+            LAG(w.asp, 2) OVER (PARTITION BY w.product_group_name ORDER BY w.week_start) AS prev2_asp,
+            LAG(w.active_buyers, 1) OVER (PARTITION BY w.product_group_name ORDER BY w.week_start) AS prev_buyers,
+            LAG(w.online_share, 1) OVER (PARTITION BY w.product_group_name ORDER BY w.week_start) AS prev_online_share
         FROM weekly w
+        LEFT JOIN price_index_weekly p
+          ON w.product_group_name = p.product_group_name
+         AND w.week_start = p.week_start
     )
     SELECT
         l.product_group_name,
@@ -72,8 +95,11 @@ COPY (
         l.units,
         ROUND((l.revenue - l.prev_rev) / NULLIF(l.prev_rev, 0) * 100, 2) AS rev_wow_pct,
         ROUND((l.units - l.prev_units) / NULLIF(l.prev_units, 0) * 100, 2) AS units_wow_pct,
+        ROUND((l.prev_units - l.prev2_units) / NULLIF(l.prev2_units, 0) * 100, 2) AS lag1_units_wow_pct,
         ROUND((l.asp - l.prev_asp) / NULLIF(l.prev_asp, 0) * 100, 2) AS asp_wow_pct,
         ROUND((l.prev_asp - l.prev2_asp) / NULLIF(l.prev2_asp, 0) * 100, 2) AS lag1_asp_wow_pct,
+        l.price_index_wow_pct,
+        l.lag1_price_index_wow_pct,
         ROUND((l.active_buyers - l.prev_buyers) / NULLIF(l.prev_buyers, 0) * 100, 2) AS buyers_wow_pct,
         ROUND((l.online_share - l.prev_online_share) * 100, 2) AS online_share_pts,
         h.hero_sku_vol_wow_pct,

@@ -1,12 +1,12 @@
 edges:
   - id: E1_ASP_COMPRESSION
-    cause: "ASP / Price Compression"
+    cause: "Constant-Basket Price Compression"
     effect: "Category Revenue Drop"
     lag_weeks: 0
-    metric: "asp_wow_pct"
+    metric: "price_index_wow_pct"
     op: "<"
     threshold: -3.0
-    rationale: "Blended selling price fell >3% WoW"
+    rationale: "Same-SKU Laspeyres price index fell >3% WoW (excludes mix-shift)"
 
   - id: E2_VOLUME_DROP
     cause: "Unit Volume Drop"
@@ -21,19 +21,23 @@ edges:
     cause: "Prior-Week Promo Pull-Forward"
     effect: "Unit Volume Drop"
     lag_weeks: 1
-    metric: "lag1_asp_wow_pct"
-    op: "<"
-    threshold: -5.0
-    rationale: "Deep markdown (>5% ASP drop) in Week T-1 pulled demand forward"
+    conditions:
+      - metric: "lag1_price_index_wow_pct"
+        op: "<"
+        threshold: -5.0
+      - metric: "lag1_units_wow_pct"
+        op: ">"
+        threshold: 10.0
+    rationale: "True same-SKU markdown (>5% drop) in Week T-1 drove a >10% volume spike, pulling demand forward"
 
   - id: E4_PRICE_HIKE_RESISTANCE
     cause: "Price Snap-Back / Hike Resistance"
     effect: "Unit Volume Drop"
     lag_weeks: 0
-    metric: "asp_wow_pct"
+    metric: "price_index_wow_pct"
     op: ">"
     threshold: 5.0
-    rationale: "Sharp ASP increase (>5% WoW) suppressed unit conversion"
+    rationale: "Same-SKU Laspeyres price index jumped >5% WoW, suppressing unit conversion"
 
   - id: E5_ONLINE_CONTRACTION
     cause: "Online Channel Contraction"
