@@ -1,0 +1,63 @@
+edges:
+  - id: E1_ASP_COMPRESSION
+    cause: "ASP / Price Compression"
+    effect: "Category Revenue Drop"
+    lag_weeks: 0
+    metric: "asp_wow_pct"
+    op: "<"
+    threshold: -3.0
+    rationale: "Blended selling price fell >3% WoW"
+
+  - id: E2_VOLUME_DROP
+    cause: "Unit Volume Drop"
+    effect: "Category Revenue Drop"
+    lag_weeks: 0
+    metric: "units_wow_pct"
+    op: "<"
+    threshold: -5.0
+    rationale: "Units sold fell >5% WoW"
+
+  - id: E3_PROMO_PULL_FORWARD
+    cause: "Prior-Week Promo Pull-Forward"
+    effect: "Unit Volume Drop"
+    lag_weeks: 1
+    metric: "lag1_asp_wow_pct"
+    op: "<"
+    threshold: -5.0
+    rationale: "Deep markdown (>5% ASP drop) in Week T-1 pulled demand forward"
+
+  - id: E4_PRICE_HIKE_RESISTANCE
+    cause: "Price Snap-Back / Hike Resistance"
+    effect: "Unit Volume Drop"
+    lag_weeks: 0
+    metric: "asp_wow_pct"
+    op: ">"
+    threshold: 5.0
+    rationale: "Sharp ASP increase (>5% WoW) suppressed unit conversion"
+
+  - id: E5_ONLINE_CONTRACTION
+    cause: "Online Channel Contraction"
+    effect: "Unit Volume Drop"
+    lag_weeks: 0
+    metric: "online_share_pts"
+    op: "<"
+    threshold: -3.0
+    rationale: "Online share dropped >300 bps WoW"
+
+  - id: E6_BUYER_DROPOFF
+    cause: "Active Buyer Drop-off"
+    effect: "Unit Volume Drop"
+    lag_weeks: 0
+    metric: "buyers_wow_pct"
+    op: "<"
+    threshold: -5.0
+    rationale: "Unique purchasing customers fell >5% WoW"
+
+  - id: E7_HERO_SKU_DROPOFF
+    cause: "Hero SKU Exhaustion (Top-10 SKUs)"
+    effect: "Active Buyer Drop-off"
+    lag_weeks: 1
+    metric: "hero_sku_vol_wow_pct"
+    op: "<"
+    threshold: -30.0
+    rationale: "Top 10 SKUs from Week T-1 lost >30% volume in Week T (stockout proxy)"
