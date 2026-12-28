@@ -2,7 +2,7 @@
 
 A deterministic, zero-hallucination root-cause engine for retail variance analysis built on 90 days of real H&M transaction data (`2020-06-24` to `2020-09-22`).
 
-**Live Demo:** [Add your Streamlit URL here after deploying]
+**Live Demo:** https://retail-causal-brain.streamlit.app/
 
 ## Why This Exists (RAG vs. Causal Reasoning)
 Standard RAG over dashboards or docs summarizes what happened; it cannot falsify competing hypotheses. This engine automates Monday-morning Tier-1 variance analysis (*"Why did Category X revenue drop >10% WoW?"*) by walking backwards across three explicit layers:
